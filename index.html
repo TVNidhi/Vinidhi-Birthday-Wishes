@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For My Future Wife | Nidhi</title>
+    
+    <link href="https://api.fontshare.com/v2/css?f[]=clash-display@200,400,600,700&f[]=satoshi@300,400,500,700&display=swap" rel="stylesheet">
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        :root {
+            --bg: #030303;
+            --text: #f0f0f0;
+            --accent: #ff2e63;
+            --gold: #ffd700;
+            --glass: rgba(255, 255, 255, 0.03);
+            --border: rgba(255, 255, 255, 0.08);
+            --font-head: 'Clash Display', sans-serif;
+            --font-body: 'Satoshi', sans-serif;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: var(--font-body);
+            overflow-x: hidden;
+        }
+
+        /* --- DYNAMIC BACKGROUND CANVAS --- */
+        #bg-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1; /* Behind all content */
+            pointer-events: none;
+        }
+
+        h1 {
+            font-family: var(--font-head);
+            font-size: clamp(3.5rem, 12vw, 8rem);
+            line-height: 0.9;
+            letter-spacing: -2px;
+            font-weight: 600;
+        }
+
+        h2 {
+            font-family: var(--font-head);
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+
+        p {
+            font-size: 1.2rem;
+            line-height: 1.6;
+            opacity: 0.8;
+            max-width: 600px;
+        }
+
+        section {
+            padding: 4rem 2rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .hero {
+            height: 100vh;
+            text-align: center;
+        }
+        
+        .hero-sub {
+            margin-top: 2rem;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            font-size: 0.8rem;
+            color: var(--accent);
+        }
+
+        .effort-section {
+            min-height: 60vh;
+            text-align: center;
+        }
+
+        .gallery {
+            width: 100%;
+            max-width: 1200px;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 2rem;
+            margin: 4rem 0;
+        }
+        
+        .photo-frame {
+            height: 500px;
+            border-radius: 24px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+            position: relative;
+            background: #111;
+        }
+        
+        .photo-frame img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: scale 0.6s ease;
+        }
+        
+        .photo-frame:hover img { scale: 1.05; }
+
+        .promises-container {
+            width: 100%;
+            max-width: 800px;
+            position: relative;
+            padding-bottom: 10vh;
+        }
+
+        .promise-card {
+            background: rgba(17, 17, 17, 0.8);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--border);
+            padding: 3rem;
+            border-radius: 30px;
+            margin-bottom: 2rem;
+            position: sticky;
+            top: 100px;
+            box-shadow: 0 -10px 40px rgba(0,0,0,0.8);
+            transform-origin: top center;
+        }
+
+        .promise-number {
+            font-family: var(--font-head);
+            font-size: 4rem;
+            color: var(--accent);
+            opacity: 0.3;
+            margin-bottom: 0.5rem;
+            font-weight: 700;
+        }
+
+        .promise-card h3 {
+            font-family: var(--font-head);
+            font-size: 2rem;
+            margin-bottom: 1rem;
+            background: linear-gradient(to right, #fff, var(--accent));
+            -webkit-background-clip: text;
+            color: transparent;
+        }
+
+        .finale {
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            position: relative;
+        }
+
+        #initial-view {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .celebrate-btn {
+            padding: 1.5rem 4rem;
+            font-size: 1.5rem;
+            font-family: var(--font-head);
+            background: #fff;
+            color: #000;
+            border: none;
+            border-radius: 100px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            z-index: 10;
+        }
+
+        .celebrate-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 50px rgba(255, 255, 255, 0.4);
+        }
+
+        .hidden-message {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 90%;
+            opacity: 0;
+            pointer-events: none;
+            z-index: 5;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .big-wish {
+            font-size: clamp(2.5rem, 10vw, 6rem);
+            font-family: var(--font-head);
+            color: var(--gold);
+            text-shadow: 0 0 30px rgba(255, 215, 0, 0.5);
+            margin-bottom: 1rem;
+        }
+
+        @media (max-width: 768px) {
+            .gallery { grid-template-columns: 1fr; }
+            .photo-frame { height: 400px; }
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="bg-canvas"></canvas>
+
+    <section class="hero">
+        <p class="hero-sub">The Love of my life</p>
+        <h1>Happy<br>Birthday</h1>
+    </section>
+
+    <section class="effort-section">
+        <h2>For My Shrimati</h2>
+        <p>
+            Happy Birthday, my future wife and fiance, Nidhi. <br><br>
+            I wish I was there with you today, but even from far away, you are always on my mind. You mean more to me than words can explain. I see my future with you, and that is very near in our lives. <br><br>
+            I hope this year brings you happiness, peaceful life with me, and everything you deserve. No matter the distance, I am always with you. Always yours.
+        </p>
+    </section>
+
+    <section>
+        <h2>Our Chapters So Far</h2>
+        <div class="gallery">
+            <div class="photo-frame reveal">
+                <img src="photo1.jpg" onerror="this.src='https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?w=800&q=80'" alt="Memory">
+            </div>
+            <div class="photo-frame reveal">
+                <img src="photo2.jpg" onerror="this.src='https://images.unsplash.com/photo-1529634806980-85c3dd6d34ac?w=800&q=80'" alt="Memory">
+            </div>
+            <div class="photo-frame reveal">
+                <img src="photo3.jpg" onerror="this.src='https://images.unsplash.com/photo-1511739001486-6bfe10ec785f?w=800&q=80'" alt="Memory">
+            </div>
+            <div class="photo-frame reveal">
+                <img src="photo4.jpg" onerror="this.src='https://images.unsplash.com/photo-1621621667797-e06afc217fb0?w=800&q=80'" alt="Memory">
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h2 style="margin-bottom: 3rem;">My Vows To You</h2>
+        <div class="promises-container">
+            <div class="promise-card">
+                <div class="promise-number">01</div>
+                <h3>I Promise Adventure</h3>
+                <p>Life with you will never be boring. I promise to be your partner in every crazy idea, every trip, and every quiet Sunday morning.</p>
+            </div>
+            <div class="promise-card">
+                <div class="promise-number">02</div>
+                <h3>I Promise Patience</h3>
+                <p>When the world gets loud, I will be your quiet place. I promise to listen to you, understand you, and grow with you.</p>
+            </div>
+            <div class="promise-card">
+                <div class="promise-number">03</div>
+                <h3>I Promise Marriage</h3>
+                <p>This birthday is just a stepping stone. I can't wait to see you walking down the aisle. I promise to spend my life making you feel like the most loved woman on earth.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="finale">
+        <div id="initial-view">
+            <h2 style="margin-bottom: 2rem;">One Last Thing...</h2>
+            <button class="celebrate-btn" onclick="triggerCelebration()">Make a Wish</button>
+        </div>
+        <div class="hidden-message" id="celebration-view">
+            <div class="big-wish">HAPPY BIRTHDAY!</div>
+            <p style="color: #fff; font-size: 1.5rem;">Here's to our Forever.</p>
+        </div>
+    </section>
+
+    <script>
+        gsap.registerPlugin(ScrollTrigger);
+
+        // --- HEART PARTICLE SYSTEM ---
+        const canvas = document.getElementById('bg-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+
+        function resize() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        class Heart {
+            constructor() {
+                this.reset();
+            }
+            reset() {
+                this.x = Math.random() * canvas.width;
+                this.y = canvas.height + 50;
+                this.size = Math.random() * 15 + 10;
+                this.speed = Math.random() * 1 + 0.5;
+                this.opacity = Math.random() * 0.5 + 0.1;
+                this.swing = Math.random() * 2;
+                this.swingStep = 0;
+            }
+            draw() {
+                ctx.save();
+                ctx.globalAlpha = this.opacity;
+                ctx.fillStyle = '#ff2e63';
+                ctx.beginPath();
+                const x = this.x + Math.sin(this.swingStep) * this.swing;
+                const y = this.y;
+                const s = this.size;
+                // Heart Path
+                ctx.moveTo(x, y);
+                ctx.bezierCurveTo(x - s/2, y - s/2, x - s, y + s/3, x, y + s);
+                ctx.bezierCurveTo(x + s, y + s/3, x + s/2, y - s/2, x, y);
+                ctx.fill();
+                ctx.restore();
+            }
+            update() {
+                this.y -= this.speed;
+                this.swingStep += 0.02;
+                if (this.y < -50) this.reset();
+            }
+        }
+
+        for (let i = 0; i < 25; i++) particles.push(new Heart());
+
+        function animateBg() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => { p.update(); p.draw(); });
+            requestAnimationFrame(animateBg);
+        }
+        animateBg();
+
+        // --- CONTENT ANIMATIONS ---
+        gsap.from("h1", { y: 100, opacity: 0, duration: 1.5, ease: "power4.out" });
+
+        gsap.utils.toArray('.reveal').forEach(item => {
+            gsap.from(item, {
+                scrollTrigger: { trigger: item, start: "top 80%" },
+                y: 50, opacity: 0, duration: 1, ease: "power2.out"
+            });
+        });
+
+        gsap.utils.toArray('.promise-card').forEach((card, i) => {
+            gsap.to(card, {
+                scrollTrigger: {
+                    trigger: card,
+                    start: "top 100px",
+                    end: "bottom 100px",
+                    scrub: true
+                },
+                scale: 1 - (i * 0.05),
+                opacity: 1
+            })
+        });
+
+        function triggerCelebration() {
+            const btnView = document.getElementById('initial-view');
+            const celView = document.getElementById('celebration-view');
+
+            gsap.to(btnView, {
+                opacity: 0, scale: 0.8, duration: 0.5,
+                onComplete: () => btnView.style.display = 'none'
+            });
+
+            gsap.to(celView, {
+                opacity: 1, scale: 1, duration: 1, delay: 0.5, ease: "back.out(1.7)"
+            });
+
+            var duration = 5 * 1000;
+            var animationEnd = Date.now() + duration;
+
+            var interval = setInterval(function() {
+              var timeLeft = animationEnd - Date.now();
+              if (timeLeft <= 0) return clearInterval(interval);
+
+              confetti({
+                  particleCount: 50, spread: 100, origin: { y: 0.6 },
+                  colors: ['#ff2e63', '#ff9999', '#ffffff'], shapes: ['heart']
+              });
+
+              confetti({
+                  particleCount: 50, spread: 100, origin: { y: 0.6 },
+                  colors: ['#ffd700', '#ffffff'], shapes: ['circle']
+              });
+            }, 250);
+        }
+    </script>
+</body>
+</html>
